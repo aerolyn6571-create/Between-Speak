@@ -1,0 +1,8 @@
+{
+  "name": "between-speak-edgeone",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

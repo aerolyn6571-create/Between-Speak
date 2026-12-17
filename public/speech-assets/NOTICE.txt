@@ -1,0 +1,13 @@
+Between Speak · On-device speech recognition
+Only the first transcript and prompt are shared for optional server review. Audio stays on device.
+Transformers.js 2.17.2: Apache License 2.0. License: vendor/LICENSE
+https://github.com/huggingface/transformers.js
+ONNX Runtime Web 1.14.0: MIT License. License: vendor/ONNX-LICENSE
+https://github.com/microsoft/onnxruntime
+Xenova/whisper-tiny.en ONNX conversion: repository license Apache-2.0
+Pinned revision: 79fb389fc764e7c395bd330e9531d9d32ada7049
+https://huggingface.co/Xenova/whisper-tiny.en
+Underlying OpenAI Whisper model: MIT License. License: models/WHISPER-LICENSE
+https://github.com/openai/whisper
+Full asset URLs and SHA-256 hashes: manifest.json
+

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "builtAt": "2026-11-05T13:11:22Z",
+  "rawEcdictRows": 770611,
+  "entries": 770482,
+  "multiwordEntries": 363665,
+  "wordsetEntries": 107951,
+  "entriesWithExamples": 23761,
+  "exampledRecommendationPhrases": 2412,
+  "sources": [
+    {
+      "repository": "skywind3000/ECDICT",
+      "commit": "39cfb9672c0906b63569e0453c2e6abfb9ab182a",
+      "source_url": "https://raw.githubusercontent.com/skywind3000/ECDICT/39cfb9672c0906b63569e0453c2e6abfb9ab182a/ecdict.csv",
+      "bytes": 66009548,
+      "sha256": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc",
+      "license": "MIT"
+    },
+    {
+      "repository": "wordset/wordset-dictionary",
+      "commit": "4503bfafbe4556361a296b9d368c18168dfb56c3",
+      "source_url": "https://raw.githubusercontent.com/wordset/wordset-dictionary/4503bfafbe4556361a296b9d368c18168dfb56c3/allwords_wordset.json.gz",
+      "bytes": 8335890,
+      "sha256": "5702e39c0049de5a2ef4639ab44adb84d47110d998beafdd74f8e04f160f30c9",
+      "license": "CC BY-SA 4.0; WordNet 3.0 notices retained",
+      "shape": "dict",
+      "entries": 108133
+    }
+  ]
+}
