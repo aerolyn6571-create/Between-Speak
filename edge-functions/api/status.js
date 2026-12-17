@@ -1,7 +1,8 @@
 const json = (body, status = 200) =>
-  Response.json(body, {
+  new Response(JSON.stringify(body), {
     status,
     headers: {
+      'Content-Type': 'application/json; charset=UTF-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     },

@@ -4,9 +4,10 @@ Every upgrade MUST end with a short Chinese usage note in parentheses. Example o
 Pick 2 or 3 distinct real quotes that most need help: literal translations from Chinese, vague wording, repetition. Keep the meaning and details. Give ONE reusable, sayable phrase per quote. No essays, praise, scoring, pronunciation judgments, or full rewrites. Avoid literary and formal words including indispensable, pivotal, moreover, furthermore, facilitate, paramount. Prefer everyday spoken English such as come in handy, mean a lot to me, count on, hard to part with when appropriate. Never invent a quote. If there is insufficient material return {"items":[]}.`;
 
 const json = (body, status = 200) =>
-  Response.json(body, {
+  new Response(JSON.stringify(body), {
     status,
     headers: {
+      'Content-Type': 'application/json; charset=UTF-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     },
@@ -16,19 +17,36 @@ const reject = (reason, code) => json({ mode: 'local', reason }, code);
 
 const localCounts = new Map();
 
+function fallbackHash(str) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
 export async function allow(env, ip, now = Date.now()) {
   const day = new Date(now + 8 * 3600000).toISOString().slice(0, 10);
-  const raw = new TextEncoder().encode(day + '|' + ip);
-  const h = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(env.DEEPSEEK_API_KEY),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const bucket = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', h, raw)))
-    .map((n) => n.toString(16).padStart(2, '0'))
-    .join('');
+  let bucket;
+  try {
+    const raw = new TextEncoder().encode(day + '|' + ip);
+    const h = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(env.DEEPSEEK_API_KEY),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    bucket = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', h, raw)))
+      .map((n) => n.toString(16).padStart(2, '0'))
+      .join('');
+  } catch {
+    bucket = fallbackHash(day + '|' + ip + '|' + (env.DEEPSEEK_API_KEY || ''));
+  }
 
   if (env.RATE_LIMIT_KV && typeof env.RATE_LIMIT_KV.get === 'function') {
     const key = `daily:${day}:${bucket}`;
@@ -101,22 +119,9 @@ export function verified(value, transcript) {
 }
 
 async function readJsonBody(req) {
-  const stream = req.body?.getReader();
-  if (!stream) throw Error();
-  let total = 0;
-  let buf = '';
-  const decoder = new TextDecoder();
-  for (;;) {
-    const { value, done } = await stream.read();
-    if (done) break;
-    total += value.length;
-    if (total > 16384) {
-      await stream.cancel();
-      throw Error();
-    }
-    buf += decoder.decode(value, { stream: true });
-  }
-  return JSON.parse(buf + decoder.decode());
+  const text = await req.text();
+  if (!text || text.length > 16384) throw Error();
+  return JSON.parse(text);
 }
 
 function getClientIp(req) {
