@@ -168,7 +168,8 @@ export async function onRequest(context) {
     return reject('input', 400);
   }
 
-  const token = env.DEEPSEEK_API_KEY?.trim()
+  const token = String(env.DEEPSEEK_API_KEY || '')
+    .trim()
     .replace(/^Bearer\s+/i, '')
     .replace(/^["'“‘`]|["'”’`]$/g, '')
     .trim();
